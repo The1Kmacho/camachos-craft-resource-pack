@@ -1,0 +1,28 @@
+name: Publish resource pack v1.0.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - CamachosCraft-Mining-26.3.zip
+      - .github/workflows/publish-v1.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pack=CamachosCraft-Mining-26.3.zip
+          echo "8f4094b08140d7094ca86e95d2a318208d6b4b54  $pack" | sha1sum --check
+          unzip -t "$pack"
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo "Release v1.0.0 already exists; not replacing it."
+            exit 0
+          fi
+          gh release create v1.0.0 "$pack" --target "$GITHUB_SHA" --title "Camacho's Craft Resource Pack v1.0.0" --notes "Combined Minecraft Java 26.3 pack. Includes original Magic rune, wand, staff and spellbook icons, existing LevelUp models, and Currency assets. SHA-1: 8f4094b08140d7094ca86e95d2a318208d6b4b54"
